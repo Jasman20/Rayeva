@@ -2,11 +2,11 @@
 
 > AI-powered modules that reduce manual catalog effort, automate B2B proposals, and ground every decision in real sustainability logic.
 
-Built with **Flask + Google Gemini (Free Tier)** · SQLite · Pydantic · Clean Architecture
+Built with **Flask + Groq** · SQLite · Pydantic · Clean Architecture
 
 ---
 
-## 🚀 Modules Implemented
+##  Modules Implemented
 
 ### ✅ Module 1 — AI Auto-Category & Tag Generator
 Accepts a product name, description, material, and brand. Returns:
@@ -34,18 +34,18 @@ Accepts client name, industry, budget (INR), requirements, employee count, and s
 ## 🏗️ Architecture Overview
 
 ```
-rayeva-ai/
+rayeva/
 ├── app.py                  # Flask app factory, blueprint registration
 ├── config.py               # Environment-based config (API key, DB URL)
 ├── requirements.txt
 ├── .env.example
 │
-├── ai/                     # ── AI Layer (only Claude calls live here)
-│   ├── client.py           # Anthropic SDK wrapper + prompt/response logger
+├── ai/                     # ── AI Layer
+│   ├── client.py           # prompt/response logger
 │   ├── categorizer.py      # Module 1: prompt builder + parser + DB save
 │   └── proposal.py         # Module 2: prompt builder + parser + DB save
 │
-├── business/               # ── Business Logic Layer (no AI calls here)
+├── business/               # ── Business Logic Layer 
 │   ├── categories.py       # Predefined category taxonomy + sustainability filters
 │   └── validators.py       # Pydantic input schemas for both modules
 │
@@ -75,7 +75,7 @@ rayeva-ai/
 
 ---
 
-## 🧠 AI Prompt Design
+## AI Prompt Design
 
 ### Module 1 Prompt Strategy
 - **System prompt** tells Claude it is Rayeva's catalog specialist and must return *only* valid JSON.
@@ -91,7 +91,7 @@ rayeva-ai/
 
 ---
 
-## 📐 API Reference
+##  API Reference
 
 ### POST /api/categorize
 ```json
@@ -170,19 +170,19 @@ Response:
 ```bash
 # 1. Clone and enter directory
 git clone <repo>
-cd rayeva-ai
+cd rayeva
 
 # 2. Create virtual environment
 python -m venv venv
 venv\Scripts\activate        # Windows
-source venv/bin/activate     # Mac/Linux
+
 
 # 3. Install dependencies
 pip install -r requirements.txt
 
 # 4. Configure environment
 cp .env.example .env
-# Edit .env and add your GEMINI_API_KEY
+
 
 # 5. Run
 python app.py
@@ -201,16 +201,6 @@ Open `http://localhost:5000`
 
 ---
 
-## 📊 Evaluation Alignment
 
-| Criteria | Implementation |
-|---|---|
-| Structured AI Outputs | Strict JSON schemas enforced via prompt + post-parse validation |
-| Business Logic Grounding | Categories, filters, budget caps enforced in Python, not left to AI |
-| Clean Architecture | `ai/`, `business/`, `routes/`, `models/` fully separated |
-| Practical Usefulness | Real INR pricing, actual sustainability taxonomy, DB persistence |
-| Creativity & Reasoning | AI explains its reasoning; confidence scores; impact narrative generation |
-
----
 
 *Built for Rayeva AI Systems Assignment — Full Stack / AI Intern Role*
