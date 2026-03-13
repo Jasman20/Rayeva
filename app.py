@@ -4,7 +4,7 @@ from models.db import db
 from routes.categorizer import categorizer_bp
 from routes.proposal import proposal_bp
 
-
+import os 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
@@ -57,4 +57,5 @@ def create_app():
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
