@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}B2B Proposal Generator — Rayeva AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3rem;">
+
+  <div style="margin-bottom: 2rem;">
+    <div style="font-size: 0.7rem; color: var(--green); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.5rem;">Module 02</div>
+    <h2 style="font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.9rem; letter-spacing: -0.02em;">AI B2B Proposal Generator</h2>
+    <p style="color: var(--text-dim); font-size: 0.85rem; margin-top: 0.4rem;">Generate a full sustainable procurement proposal — product mix, budget allocation, cost breakdown, and impact positioning.</p>
+  </div>
+
+  <!-- Form -->
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <div class="section-label">Client Details</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Client / Company Name *</label>
+        <input type="text" id="client_name" placeholder="e.g. GreenNest Hospitality" />
+      </div>
+      <div class="form-group">
+        <label>Industry</label>
+        <input type="text" id="industry" placeholder="e.g. Hospitality, F&B, Office" />
+      </div>
+      <div class="form-group">
+        <label>Total Budget (₹) *</label>
+        <input type="number" id="budget" placeholder="e.g. 150000" min="1000" />
+      </div>
+      <div class="form-group">
+        <label>Employee Count</label>
+        <input type="number" id="employee_count" placeholder="e.g. 80" min="1" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Procurement Requirements</label>
+      <textarea id="requirements" rows="2" placeholder="e.g. Need eco-friendly office supplies, kitchen essentials, and hygiene products"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Sustainability Goals</label>
+      <textarea id="sustainability_goals" rows="2" placeholder="e.g. Eliminate single-use plastics, achieve ISO 14001 compliance"></textarea>
+    </div>
+    <button class="btn btn-primary" id="proposal-btn" onclick="runProposal()">
+      <span class="btn-text">Generate B2B Proposal</span>
+      <span class="spinner"></span>
+    </button>
+    <div id="error-msg" style="color: var(--red); font-size: 0.8rem; margin-top: 0.75rem; display: none;"></div>
+  </div>
+
+  <!-- Result -->
+  <div id="result-section" style="display: none;">
+
+    <!-- Summary bar -->
+    <div class="card" style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;" id="summary-bar">
+      <div>
+        <div style="font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800;" id="proposal-title"></div>
+        <div style="color: var(--text-dim); font-size: 0.78rem;" id="proposal-meta"></div>
+      </div>
+      <div style="text-align: right;">
+        <div style="font-family: 'Syne', sans-serif; color: var(--green); font-size: 1.5rem; font-weight: 800;" id="proposal-total"></div>
+        <div style="color: var(--text-dim); font-size: 0.72rem;">total incl. GST + logistics</div>
+      </div>
+    </div>
+
+    <!-- Product Mix -->
+    <div class="card" style="margin-bottom: 1rem;">
+      <div class="section-label">Recommended Product Mix</div>
+      <div id="product-mix-table"></div>
+    </div>
+
+    <!-- Impact + Budget side by side -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;" class="two-col">
+      <div class="card">
+        <div class="section-label">Budget Allocation</div>
+        <div id="budget-allocation"></div>
+      </div>
+      <div class="card">
+        <div class="section-label">🌿 Impact Positioning</div>
+        <div id="impact-section"></div>
+      </div>
+    </div>
+
+    <!-- Notes + Timeline -->
+    <div class="card" style="margin-bottom: 1rem;">
+      <div class="section-label">Proposal Notes & Timeline</div>
+      <div id="notes-section" style="font-size: 0.82rem; color: var(--text-dim); line-height: 1.7;"></div>
+    </div>
+
+    <button onclick="showJSON()" style="background: none; border: 1px solid var(--border); color: var(--text-dim); font-family: 'DM Mono', monospace; font-size: 0.72rem; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; width: 100%;">
+      { } view raw JSON
+    </button>
+  </div>
+
+  <!-- Raw JSON -->
+  <div id="raw-json-area" style="display: none; margin-top: 1rem;">
+    <div class="card">
+      <div class="section-label">Structured JSON Output</div>
+      <pre class="result-box" id="raw-json-content"></pre>
+    </div>
+  </div>
+
+  <!-- History -->
+  {% if recent %}
+  <div style="margin-top: 2.5rem;">
+    <div class="section-label">Recent Proposals</div>
+    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+      {% for item in recent %}
+      <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1.25rem;">
+        <div>
+          <div style="font-size: 0.88rem; font-weight: 500;">{{ item.client_name }}</div>
+          <div style="font-size: 0.75rem; color: var(--text-dim);">{{ item.industry or 'General' }} · ₹{{ "{:,.0f}".format(item.budget) }}</div>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-dim);">{{ item.created_at[:10] }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr !important; }
+  }
+
+  .product-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+  .product-row:last-child { border-bottom: none; }
+  .product-row.header { color: var(--text-dim); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .budget-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.45rem 0;
+    font-size: 0.82rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .budget-row:last-child { border-bottom: none; }
+
+  .bar {
+    height: 4px;
+    background: var(--green);
+    border-radius: 2px;
+    margin-top: 0.2rem;
+    transition: width 0.8s ease;
+  }
+</style>
+
+<script>
+  let lastResult = null;
+
+  async function runProposal() {
+    const name = document.getElementById("client_name").value.trim();
+    const budget = parseFloat(document.getElementById("budget").value);
+
+    if (!name) { showError("Client name is required."); return; }
+    if (!budget || budget < 1000) { showError("Budget must be at least ₹1,000."); return; }
+
+    const btn = document.getElementById("proposal-btn");
+    btn.classList.add("loading");
+    btn.disabled = true;
+    hideError();
+    document.getElementById("result-section").style.display = "none";
+    document.getElementById("raw-json-area").style.display = "none";
+
+    try {
+      const res = await fetch("/api/proposal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          client_name: name,
+          industry: document.getElementById("industry").value || undefined,
+          budget: budget,
+          requirements: document.getElementById("requirements").value || undefined,
+          employee_count: parseInt(document.getElementById("employee_count").value) || undefined,
+          sustainability_goals: document.getElementById("sustainability_goals").value || undefined
+        })
+      });
+
+      const data = await res.json();
+      if (!data.success) { showError(data.error || "Something went wrong."); return; }
+
+      lastResult = data.data;
+      renderProposal(data.data);
+
+    } catch (e) {
+      showError("Network error: " + e.message);
+    } finally {
+      btn.classList.remove("loading");
+      btn.disabled = false;
+    }
+  }
+
+  function fmt(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
+
+  function renderProposal(d) {
+    document.getElementById("proposal-title").textContent = d.client_name + " — Sustainable Procurement";
+    document.getElementById("proposal-meta").textContent =
+      (d.recommended_timeline || "") + (d.tokens_used ? ` · ~${d.tokens_used} tokens` : "");
+    document.getElementById("proposal-total").textContent =
+      fmt(d.cost_breakdown?.total || 0);
+
+    // Product mix
+    const mix = d.product_mix || [];
+    const tableEl = document.getElementById("product-mix-table");
+    tableEl.innerHTML = `
+      <div class="product-row header">
+        <span>Product</span><span>Qty</span><span>Unit Price</span><span>Total</span>
+      </div>
+      ${mix.map(p => `
+        <div class="product-row">
+          <div>
+            <div>${p.product}</div>
+            <div style="font-size:0.7rem;color:var(--text-dim)">${p.sustainability_benefit || ""}</div>
+            <span class="tag" style="margin-top:0.2rem">${p.supplier_type || ""}</span>
+          </div>
+          <div>${p.quantity}</div>
+          <div>${fmt(p.unit_price)}</div>
+          <div style="color:var(--green)">${fmt(p.total_price)}</div>
+        </div>
+      `).join("")}
+      <div class="product-row" style="border-top:1px solid var(--border);margin-top:0.25rem;padding-top:0.5rem">
+        <span style="color:var(--text-dim);font-size:0.72rem">Subtotal / GST / Logistics</span>
+        <span></span>
+        <span style="color:var(--text-dim)">${fmt(d.cost_breakdown?.estimated_gst||0)} / ${fmt(d.cost_breakdown?.logistics||0)}</span>
+        <span style="color:var(--green);font-family:'Syne',sans-serif;font-weight:700">${fmt(d.cost_breakdown?.total||0)}</span>
+      </div>
+    `;
+
+    // Budget allocation
+    const alloc = d.budget_allocation || {};
+    const allocEl = document.getElementById("budget-allocation");
+    allocEl.innerHTML = Object.entries(alloc).map(([k, v]) => `
+      <div class="budget-row">
+        <div>
+          <div style="text-transform:capitalize">${k.replace(/_/g," ")}</div>
+          <div class="bar" style="width:${v}%"></div>
+        </div>
+        <div style="color:var(--green)">${v}%</div>
+      </div>
+    `).join("");
+
+    // Impact
+    const imp = d.impact_positioning || {};
+    document.getElementById("impact-section").innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem">
+        <div style="text-align:center;padding:0.75rem;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+          <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--green)">${imp.plastic_reduction_kg || 0} kg</div>
+          <div style="font-size:0.68rem;color:var(--text-dim);margin-top:0.2rem">plastic saved</div>
+        </div>
+        <div style="text-align:center;padding:0.75rem;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+          <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--green)">${imp.carbon_offset_kg || 0} kg</div>
+          <div style="font-size:0.68rem;color:var(--text-dim);margin-top:0.2rem">CO₂ avoided</div>
+        </div>
+      </div>
+      <div style="text-align:center;padding:0.5rem;background:var(--bg);border-radius:8px;border:1px solid var(--border);margin-bottom:0.75rem">
+        <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--amber)">${imp.local_suppliers_percent || 0}%</div>
+        <div style="font-size:0.68rem;color:var(--text-dim);margin-top:0.2rem">local sourcing</div>
+      </div>
+      <div style="font-size:0.8rem;color:var(--text-dim);line-height:1.65;">${imp.summary || ""}</div>
+    `;
+
+    // Notes
+    document.getElementById("notes-section").innerHTML = `
+      <strong style="color:var(--text)">Timeline:</strong> ${d.recommended_timeline || "—"}<br/>
+      <br/>${d.notes || ""}
+    `;
+
+    const sec = document.getElementById("result-section");
+    sec.style.display = "block";
+    sec.classList.add("fade-in");
+  }
+
+  function showJSON() {
+    const area = document.getElementById("raw-json-area");
+    document.getElementById("raw-json-content").textContent = JSON.stringify(lastResult, null, 2);
+    area.style.display = area.style.display === "none" ? "block" : "none";
+  }
+
+  function showError(msg) {
+    const el = document.getElementById("error-msg");
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+  function hideError() { document.getElementById("error-msg").style.display = "none"; }
+</script>
+{% endblock %}

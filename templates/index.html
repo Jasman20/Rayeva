@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Rayeva AI — Sustainable Commerce Platform{% endblock %}
+
+{% block content %}
+<div style="min-height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 3rem 1.5rem; position: relative;">
+
+  <!-- Background glow -->
+  <div style="position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); width: 600px; height: 300px; background: radial-gradient(ellipse, rgba(74,222,128,0.06) 0%, transparent 70%); pointer-events: none;"></div>
+
+  <div style="font-size: 0.72rem; color: var(--green); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1.5rem; border: 1px solid var(--green-dim); padding: 0.3rem 1rem; border-radius: 20px; display: inline-block;">
+    <span class="status-dot green"></span>AI Modules Active
+  </div>
+
+  <h1 style="font-family: 'Syne', sans-serif; font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 1.25rem;">
+    AI for<br><span style="color: var(--green);">Sustainable</span><br>Commerce
+  </h1>
+
+  <p style="color: var(--text-dim); max-width: 480px; line-height: 1.7; font-size: 0.9rem; margin-bottom: 3rem;">
+    Rayeva's AI modules automate catalog management, generate B2B proposals,
+    and ground every decision in real sustainability impact.
+  </p>
+
+  <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 5rem;">
+    <a href="/categorizer" style="background: var(--green); color: #0a0f0a; font-family: 'Syne', sans-serif; font-weight: 700; padding: 0.8rem 1.75rem; border-radius: 8px; text-decoration: none; font-size: 0.9rem; transition: all 0.2s;" onmouseover="this.style.background='#86efac'" onmouseout="this.style.background='var(--green)'">
+      → Module 1: Categorizer
+    </a>
+    <a href="/proposal" style="background: transparent; color: var(--green); font-family: 'Syne', sans-serif; font-weight: 700; padding: 0.8rem 1.75rem; border-radius: 8px; text-decoration: none; font-size: 0.9rem; border: 1px solid var(--green-dim); transition: all 0.2s;" onmouseover="this.style.background='var(--green-glow)'" onmouseout="this.style.background='transparent'">
+      → Module 2: B2B Proposals
+    </a>
+  </div>
+
+  <!-- Module cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; max-width: 900px; width: 100%; text-align: left;">
+
+    <div class="card">
+      <div style="font-size: 1.5rem; margin-bottom: 0.75rem;">🏷️</div>
+      <div style="font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem;">Auto-Category & Tags</div>
+      <div style="color: var(--text-dim); font-size: 0.8rem; line-height: 1.6;">Assign primary category, sub-category, 5–10 SEO tags, and sustainability filters from a product description.</div>
+    </div>
+
+    <div class="card">
+      <div style="font-size: 1.5rem; margin-bottom: 0.75rem;">📋</div>
+      <div style="font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem;">B2B Proposal Generator</div>
+      <div style="color: var(--text-dim); font-size: 0.8rem; line-height: 1.6;">Generate product mix, budget allocation, cost breakdown, and impact positioning for enterprise clients.</div>
+    </div>
+
+    <div class="card" style="opacity: 0.5;">
+      <div style="font-size: 1.5rem; margin-bottom: 0.75rem;">📊</div>
+      <div style="font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem;">Impact Reporting <span style="font-size: 0.65rem; color: var(--text-dim);">[ outlined ]</span></div>
+      <div style="color: var(--text-dim); font-size: 0.8rem; line-height: 1.6;">Estimate plastic saved, carbon avoided, and local sourcing impact per order.</div>
+    </div>
+
+    <div class="card" style="opacity: 0.5;">
+      <div style="font-size: 1.5rem; margin-bottom: 0.75rem;">💬</div>
+      <div style="font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem;">WhatsApp Support Bot <span style="font-size: 0.65rem; color: var(--text-dim);">[ outlined ]</span></div>
+      <div style="color: var(--text-dim); font-size: 0.8rem; line-height: 1.6;">Answer order queries, handle returns, escalate refunds via WhatsApp with full conversation logging.</div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Auto-Category & Tag Generator — Rayeva AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 3rem;">
+
+  <div style="margin-bottom: 2rem;">
+    <div style="font-size: 0.7rem; color: var(--green); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.5rem;">Module 01</div>
+    <h2 style="font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.9rem; letter-spacing: -0.02em;">AI Auto-Category & Tag Generator</h2>
+    <p style="color: var(--text-dim); font-size: 0.85rem; margin-top: 0.4rem;">Enter a product and receive category, sub-category, SEO tags, and sustainability filters — structured JSON, stored in DB.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;" class="main-grid">
+
+    <!-- Form -->
+    <div class="card">
+      <div class="section-label">Product Details</div>
+      <div class="form-group">
+        <label>Product Name *</label>
+        <input type="text" id="product_name" placeholder="e.g. Bamboo Toothbrush Pack of 4" />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="description" rows="3" placeholder="Material, features, intended use..."></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Material</label>
+          <input type="text" id="material" placeholder="e.g. Bamboo, BPA-free" />
+        </div>
+        <div class="form-group">
+          <label>Brand</label>
+          <input type="text" id="brand" placeholder="e.g. EcoRoot" />
+        </div>
+      </div>
+      <button class="btn btn-primary" id="categorize-btn" onclick="runCategorizer()">
+        <span class="btn-text">Generate Category & Tags</span>
+        <span class="spinner"></span>
+      </button>
+      <div id="error-msg" style="color: var(--red); font-size: 0.8rem; margin-top: 0.75rem; display: none;"></div>
+    </div>
+
+    <!-- Result -->
+    <div class="card" id="result-section" style="display: none;">
+      <div class="section-label">AI Result</div>
+
+      <div id="category-display" style="margin-bottom: 1.25rem;">
+        <div style="font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 700;" id="primary-cat"></div>
+        <div style="color: var(--text-dim); font-size: 0.82rem;" id="sub-cat"></div>
+      </div>
+
+      <div style="margin-bottom: 1.1rem;">
+        <div class="section-label">SEO Tags</div>
+        <div id="seo-tags"></div>
+      </div>
+
+      <div style="margin-bottom: 1.1rem;">
+        <div class="section-label">Sustainability Filters</div>
+        <div id="sus-tags"></div>
+      </div>
+
+      <div style="margin-bottom: 1.1rem;">
+        <div class="section-label">Reasoning</div>
+        <div id="reasoning" style="color: var(--text-dim); font-size: 0.82rem; line-height: 1.6;"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.72rem; color: var(--text-dim);">
+        <span id="confidence-display"></span>
+        <span id="tokens-display"></span>
+      </div>
+
+      <button onclick="showJSON()" style="background: none; border: 1px solid var(--border); color: var(--text-dim); font-family: 'DM Mono', monospace; font-size: 0.72rem; padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer; margin-top: 0.75rem; width: 100%;">
+        { } view raw JSON
+      </button>
+    </div>
+  </div>
+
+  <!-- Raw JSON modal area -->
+  <div id="raw-json-area" style="display: none; margin-top: 1.5rem;">
+    <div class="card">
+      <div class="section-label">Structured JSON Output</div>
+      <pre class="result-box" id="raw-json-content"></pre>
+    </div>
+  </div>
+
+  <!-- Recent history -->
+  {% if recent %}
+  <div style="margin-top: 2.5rem;">
+    <div class="section-label">Recent Categorizations</div>
+    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+      {% for item in recent %}
+      <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1.25rem;">
+        <div>
+          <div style="font-size: 0.88rem; font-weight: 500;">{{ item.product_name }}</div>
+          <div style="font-size: 0.75rem; color: var(--text-dim);">{{ item.primary_category }} › {{ item.sub_category }}</div>
+        </div>
+        <div style="display: flex; gap: 0.25rem; flex-wrap: wrap; max-width: 300px;">
+          {% for tag in item.seo_tags[:3] %}
+          <span class="tag">{{ tag }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  @media (max-width: 700px) {
+    .main-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
+
+<script>
+  let lastResult = null;
+
+  async function runCategorizer() {
+    const name = document.getElementById("product_name").value.trim();
+    if (!name) {
+      showError("Product name is required.");
+      return;
+    }
+
+    const btn = document.getElementById("categorize-btn");
+    btn.classList.add("loading");
+    btn.disabled = true;
+    hideError();
+    document.getElementById("result-section").style.display = "none";
+    document.getElementById("raw-json-area").style.display = "none";
+
+    try {
+      const res = await fetch("/api/categorize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_name: name,
+          description: document.getElementById("description").value || undefined,
+          material: document.getElementById("material").value || undefined,
+          brand: document.getElementById("brand").value || undefined
+        })
+      });
+
+      const data = await res.json();
+
+      if (!data.success) {
+        showError(data.error || "Something went wrong.");
+        return;
+      }
+
+      lastResult = data.data;
+      renderResult(data.data);
+
+    } catch (e) {
+      showError("Network error: " + e.message);
+    } finally {
+      btn.classList.remove("loading");
+      btn.disabled = false;
+    }
+  }
+
+  function renderResult(d) {
+    document.getElementById("primary-cat").textContent = d.primary_category;
+    document.getElementById("sub-cat").textContent = "› " + d.sub_category;
+
+    const seoEl = document.getElementById("seo-tags");
+    seoEl.innerHTML = d.seo_tags.map(t => `<span class="tag">${t}</span>`).join("");
+
+    const susEl = document.getElementById("sus-tags");
+    susEl.innerHTML = d.sustainability_filters.map(t => `<span class="tag amber">${t}</span>`).join("");
+
+    document.getElementById("reasoning").textContent = d.reasoning || "—";
+    document.getElementById("confidence-display").textContent =
+      "confidence: " + (d.confidence_score ? (d.confidence_score * 100).toFixed(0) + "%" : "—");
+    document.getElementById("tokens-display").textContent = `~${d.tokens_used} tokens`;
+
+    const section = document.getElementById("result-section");
+    section.style.display = "block";
+    section.classList.add("fade-in");
+  }
+
+  function showJSON() {
+    const area = document.getElementById("raw-json-area");
+    document.getElementById("raw-json-content").textContent = JSON.stringify(lastResult, null, 2);
+    area.style.display = area.style.display === "none" ? "block" : "none";
+  }
+
+  function showError(msg) {
+    const el = document.getElementById("error-msg");
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+
+  function hideError() {
+    document.getElementById("error-msg").style.display = "none";
+  }
+</script>
+{% endblock %}
